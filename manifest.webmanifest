@@ -1,0 +1,17 @@
+{
+  "name": "杜小妹業績小精靈",
+  "short_name": "業績小精靈",
+  "description": "一次輸入，個人、門市、區域業績同步更新",
+  "lang": "zh-Hant-TW",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffe27a",
+  "theme_color": "#ffe27a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

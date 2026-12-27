@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>業績小精靈</title>
+<meta name="description" content="一次輸入，個人、門市、區域業績同步更新">
+<meta name="theme-color" content="#ffe27a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="業績小精靈">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="nav" aria-label="主選單"></nav>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<input type="file" id="pick-xlsx" accept=".xlsx" multiple hidden>
+<input type="file" id="pick-backup" accept=".json,application/json" hidden>
+<noscript>請開啟瀏覽器的 JavaScript 才能使用業績小精靈。</noscript>
+<script src="js/xlsx.js"></script>
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
