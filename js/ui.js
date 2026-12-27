@@ -45,6 +45,29 @@
   const header = (title, says, extra = '') => `<header class="top"><div class="top-in">${extra}
     <h1>${title}</h1><div class="say">${SPRITE}<p id="says">${says}</p></div></div></header>`;
 
+  /* ---------- 安裝 ---------- */
+  const ua = navigator.userAgent;
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isMobile = isIos || /Android/.test(ua);
+  const inLine = /\bLine\//.test(ua);
+  let installed = false;
+  const canInstall = () => !installed && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone && (isMobile || Boolean(installPrompt));
+  const installButton = () => (canInstall() ? `<button class="btn install" data-act="install">${isMobile ? '安裝到手機' : '安裝到電腦'}</button>` : '');
+  /** 瀏覽器不能直接跳出安裝視窗時，改用步驟說明 */
+  function installHelp() {
+    const close = '<menu><button type="button" class="btn" data-act="close">知道了</button></menu>';
+    if (inLine) {
+      const link = new URL(location.href);
+      link.searchParams.set('openExternalBrowser', '1');
+      link.hash = '';
+      return openDialog(`<h2>先用瀏覽器開啟</h2><p>LINE 裡面不能安裝。按下面的按鈕改用手機瀏覽器開啟，再按一次「安裝到手機」。</p>
+        <menu><button type="button" class="btn ghost" data-act="close">取消</button><a class="btn" href="${esc(link.href)}">用瀏覽器開啟</a></menu>`);
+    }
+    openDialog(isIos
+      ? `<h2>安裝到 iPhone 或 iPad</h2><p>Apple 不開放網頁直接安裝，請照這三步：</p><ol class="steps"><li>用 Safari 開啟這個網頁，按「分享」（方框加向上箭頭）。</li><li>往下滑，選「加入主畫面」。</li><li>按右上角的「加入」。</li></ol>${close}`
+      : `<h2>安裝到手機</h2><p>如果已經裝過，直接從手機主畫面開啟「業績小精靈」。還沒裝過，請照這兩步：</p><ol class="steps"><li>用 Chrome 開啟這個網頁，按右上角的「⋮」。</li><li>選「加到主畫面」或「安裝應用程式」。</li></ol>${close}`);
+  }
+
   /* ---------- 共用元件 ---------- */
   function currentPeriod() {
     return D.period(view.mode, view.ym, view.from, view.to);
@@ -140,7 +163,7 @@
         <label>續約張數<input inputmode="decimal" autocomplete="off" data-k="r" value="${rec ? rec.r : ''}"></label>
         <output>${rec ? fmt(D.round(rec.n + rec.r)) : '－'}</output></li>`;
     }).join('');
-    main.innerHTML = header('登錄業績', entrySays()) + `<div class="page">
+    main.innerHTML = header('登錄業績', entrySays(), installButton()) + `<div class="page">
       <section class="pickers">
         <div class="step"><button data-act="entry-step" data-v="-1" aria-label="上個月">‹</button><b>${monthLabel(view.entryYm)}</b><button data-act="entry-step" data-v="1" aria-label="下個月">›</button></div>
         <label class="field">業績歸屬門市<select id="entry-store">${options(stores.map(s => [s.id, s.name]), view.entryStore)}</select></label>
@@ -296,7 +319,6 @@
     const count = Object.keys(D.state.records).length;
     const stale = !S.email && count && (!meta.lastBackup || (meta.changedAt > meta.lastBackup && Date.now() - meta.lastBackup > 14 * 864e5));
     const date = t => new Date(t).toLocaleDateString('zh-TW');
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     const byStore = [...stores.map(s => [s.name, people.filter(p => p.storeId === s.id)]), ['未設定門市', people.filter(p => !D.store(p.storeId))]].filter(g => g[1].length);
     main.innerHTML = header('設定', stale ? '資料只存在這台裝置，記得備份一份到雲端硬碟或 LINE。' : '門市、夥伴和備份都在這裡管理。') + `<div class="page two">
       <div>${S.enabled ? syncSection() : ''}<section><h2>匯入與備份</h2>
@@ -306,7 +328,7 @@
       <section><h2>門市</h2><ul class="manage">${stores.map(s => `<li><button data-act="edit-store" data-id="${s.id}"><b>${esc(s.name)}</b><small>${s.active ? '' : '已停用'}</small></button></li>`).join('')}</ul>
         <p><button class="btn" data-act="edit-store">新增門市</button></p></section>
       <section><h2>考核年度</h2><label class="field">年度起算月份<select id="year-start">${options([['12', '12月（上半年 12～5月，下半年 6～11月）'], ['1', '1月（上半年 1～6月，下半年 7～12月）']], String(settings.yearStart))}</select></label></section>
-      ${standalone ? '' : `<section><h2>安裝到手機</h2>${installPrompt ? '<p><button class="btn" data-act="install">安裝業績小精靈</button></p>' : '<p>Android：用 Chrome 開啟，點右上角選單，選「加到主畫面」或「安裝應用程式」。</p><p>iPhone：用 Safari 開啟，點分享，選「加入主畫面」。</p>'}</section>`}</div>
+      ${canInstall() ? `<section><h2>安裝</h2><p>裝好後會有自己的圖示，離線也能登錄。</p><p>${installButton()}</p></section>` : ''}</div>
       <section><h2>夥伴</h2>${byStore.map(([name, list]) => `<h3>${esc(name)}</h3><ul class="manage">${list.map(p => `<li><button data-act="edit-person" data-id="${p.id}"><b>${esc(p.name)}</b><small>${[p.type || '職別未填', p.active ? '' : '已離職'].filter(Boolean).join('，')}</small></button></li>`).join('')}</ul>`).join('') || '<p class="hint">還沒有夥伴。</p>'}
         <p><button class="btn" data-act="edit-person">新增夥伴</button></p></section></div>`;
   }
@@ -617,11 +639,12 @@
       render();
     },
     async install() {
-      if (!installPrompt) return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      render();
+      if (!installPrompt) return installHelp();
+      const prompt = installPrompt;
+      installPrompt = null; // 瀏覽器規定每個安裝提示只能用一次
+      prompt.prompt();
+      await prompt.userChoice;
+      refresh();
     }
   };
   function openDialogAgain(html) {
@@ -690,7 +713,13 @@
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     installPrompt = e;
-    if (document.body.dataset.tab === 'settings') render();
+    if (!isMobile) refresh(); // 手機上按鈕一直都在，不必重畫
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    installPrompt = null;
+    refresh();
+    toast('安裝完成，之後從主畫面開啟「業績小精靈」。');
   });
 
   D.load();
